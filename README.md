@@ -5,6 +5,7 @@
 | Chci… | Kde začít |
 |---|---|
 | Porozumět měřicímu řetězci a datovému modelu | [Technická zpráva](docs/technicka-zprava.md) · [Úplná technická dokumentace pro tisk (PDF)](docs/technicka-dokumentace.pdf) |
+| Pochopit, jak vznikají souřadnice PPK a příznak Fix | [Výpočtová zpráva (PDF)](studie/09_Vypocet_PPK/vypocet_ppk.pdf) · [Zdroj, výsledky a reprodukce](studie/09_Vypocet_PPK/) |
 | Nainstalovat Raspberry Pi a aplikaci | [Postup nasazení](docs/instalace.md) |
 | Zaznamenat jízdu, porovnat stacionární měření nebo exportovat data | [Návod k obsluze Formula Manageru](Formula_Manager/README.md) |
 | Importovat základnu a zopakovat výpočet PPK | [Postup PPK a síťový disk](Formula_Manager/PPK.md) |

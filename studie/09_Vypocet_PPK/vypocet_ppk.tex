@@ -1,0 +1,338 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=24mm,top=23mm,bottom=22mm,headheight=16pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont[Scale=.86]{Latin Modern Mono}
+\usepackage[czech]{babel}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,enumitem,xcolor,fancyhdr,titlesec,pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[unicode,colorlinks=true,linkcolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={Jak Formula Manager počítá polohu po jízdě},pdfsubject={Kinematické PPK v RTKLIB 2.4.3 b34}}
+\definecolor{ink}{HTML}{172D39}
+\definecolor{teal}{HTML}{086A70}
+\definecolor{pale}{HTML}{E8F2F1}
+\definecolor{rust}{HTML}{954D25}
+\color{ink}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily Formula Manager\enspace/\enspace GNSS}
+\fancyhead[R]{\small\sffamily Studie 09\enspace·\enspace prosinec 2026}
+\fancyfoot[L]{\small\sffamily Elektronická příloha bakalářské práce}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\titleformat{\section}{\Large\bfseries\sffamily\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{10pt}
+\titlespacing*{\subsection}{0pt}{10pt}{3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep,leftmargin=1.35em}
+\newcommand{\boxnote}[1]{\par\smallskip\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{2pt}\leftskip=5pt\rightskip=5pt #1\par\vspace{2pt}}}\par}
+\newcommand{\refn}[1]{\hyperlink{z#1}{[#1]}}
+\newcommand{\sourceentry}[3]{\par\hypertarget{z#1}{\textbf{[#1]}}~#2\enspace#3\par}
+\newcommand{\codefile}[2]{\href{https://github.com/tomojitakasu/RTKLIB/blob/180043ee24b6d2b168f98b64be15f69d50046b1a/#1}{#2}}
+\newcommand{\appfile}[2]{\href{https://github.com/Jirkas-prog/formula-telemetrie/blob/74630136f508d287a7794b07a4ae90ed498944b8/#1}{#2}}
+\newcommand{\met}{\,\mathrm{m}}
+\newcommand{\tr}{^{\mathsf T}}
+\raggedbottom
+\begin{document}
+{\small\sffamily\bfseries\color{teal} DRUŽICOVÁ NAVIGACE \enspace/\enspace KINEMATICKÉ PPK}\par
+{\fontsize{28}{32}\selectfont\bfseries\sffamily Jak Formula Manager počítá\\ polohu po jízdě\par}
+\vspace{4pt}
+{\large Od měření nosné fáze k souřadnicím v databázi}\par
+\medskip
+Přijímač Septentrio na voze a stacionární základna pozorují stejné družice. Po jízdě řešič rekonstruuje pohyb antény vůči základně ze dvou časových řad. Zadaná poloha základny ukotví relativní řešení v souřadnicové soustavě. Každé výsledné epoše přísluší jeden čas, jedna poloha a informace o kvalitě jejího odhadu. \refn{1}\,\refn{2}
+
+\section{Co přesně řeší Raspberry Pi}
+\begin{tabularx}{\linewidth}{@{}p{.18\linewidth}X@{}}\toprule
+\textbf{Krok} & \textbf{Operace v projektu a její význam}\\ \midrule
+Záznam & Rover dodá kódová a fázová pozorování s časem GNSS. Samotné polohové věty NMEA k rekonstrukci ambiguit nestačí.\\
+Příprava & Formula Manager načte dokončenou jízdu nebo importovaný soubor. SBF, UBX a RTCM~3 převede nástrojem \texttt{convbin} do RINEX. Observační RINEX 2/3 vstupuje přímo. Pro RTCM~3 uživatel zadává datum měření kvůli určení týdne.\\
+Reference & Základna dodá současné observace a souřadnice antény. Navigační zprávy s efemeridami dodá převod nebo samostatný navigační RINEX.\\
+Řešení & Program \texttt{rnx2rtkp} vybere použitelná společná měření, odhadne souřadnice a ambiguity a ověří kandidáta na celočíselnou fixaci.\\
+Uložení & Python přečte výstup \texttt{.pos}. Do \texttt{ppk.sqlite3} zapíše epochy, původ vstupů, referenci a parametry řešiče. Ze stejných epoch vzniká CSV.\\ \bottomrule
+\end{tabularx}
+
+\subsection{Profil použitý ve zprávě}
+\texttt{-p 2 -f 2 -m 15 -v 3 -sys G,R,E,C -d 3}. Jde o kinematické relativní řešení, dvě frekvenční pásma podle dostupných signálů, minimální elevaci 15° a poměrový práh 3. Povoleny jsou GPS, GLONASS, Galileo a BeiDou. Přepínač \texttt{-d 3} určuje tři desetinná místa času v sekundách. Výchozí průchod je dopředný, pro volitelný obousměrný výpočet přibývá \texttt{-c}. \refn{1}\,\refn{2}
+
+\boxnote{\textbf{Co lze ověřit.} Na veřejné dvojici stanic vyšly oba režimy ve všech 115 společných výsledných epochách stejně v uložených souřadnicích. Rozdíl mezi rozptylem měření, odhadem nejistoty a chybou vůči skutečné poloze vyčíslují oddíly 5 a 6.}
+
+\newpage\section{Co změří kód a co nosná fáze}
+Index $r$ označuje přijímač, $s$ družici a $f$ frekvenci. Kód poskytuje pseudovzdálenost $P$ v metrech. Fázi $L$ přijímač vykáže v cyklech. Délka jednoho cyklu je $\lambda_f=c/f$, kde $c$ značí rychlost světla. Pro GPS L1 činí přibližně $0{,}190294$ m. V obvyklé znaménkové konvenci lze hlavní členy dvou měření zapsat
+\begin{align}
+P_{r,f}^{s}&=\rho_r^s+c(\delta t_r-\delta t^s)+T_r^s+I_{r,f}^s+b_P+\varepsilon_P,\label{e:code}\\
+\lambda_f L_{r,f}^{s}&=\rho_r^s+c(\delta t_r-\delta t^s)+T_r^s-I_{r,f}^s
+                  +\lambda_f N_{r,f}^{s}+b_L+\varepsilon_L. \label{e:phase}
+\end{align}
+$\rho$ je geometrická vzdálenost, $\delta t$ odchylka hodin, $T$ troposférické zpoždění a $I$ ionosférický člen. $b$ shrnuje přístrojové vlivy, $\varepsilon$ zahrnuje šum a zbytkové chyby včetně odrazů. $N$ představuje neznámý celý počet cyklů při počátečním zachycení nosné. Po dobu souvislého sledování má fáze vypovídací hodnotu i pro změny značně menší než jedna vlnová délka. \refn{3}\,\refn{4}
+
+\subsection{Proč potřebujeme dvě stanice a dvě družice}
+Pro veličinu $y$ zvolme rover $u$, základnu $b$ a družice $i,j$. Nejprve se odečtou přijímače sledující tutéž družici, potom dvě takto vzniklé diference:
+\begin{equation}
+D^{ij}_{ub} y=(y_u^i-y_b^i)-(y_u^j-y_b^j).
+\label{e:dd}
+\end{equation}
+Při společné epoše se v ideálním modelu v první diferenci odstraní člen hodin družice a ve druhé člen hodin přijímačů. Pro blízké stanice se zmenší i prostorově společná část atmosférických chyb. Odraz od karoserie nebo lokální chyba antény může zůstat. Pro stejnou frekvenci GPS má dvojitě diferencovaná fáze člen $\lambda_f D^{ij}_{ub}N$. Při rozdílných nosných frekvencích řešič pracuje s vlnovou délkou každé družice zvlášť. \refn{3}
+
+\subsection{Ručně přepočitatelná dvojitá diference}
+První epocha z 2.~dubna 2005, 00:00:00 GPST, obsahuje tato kódová pozorování C1. Jde o přímo čitelné hodnoty ze dvou souborů RINEX. \refn{6}
+
+\begin{center}\begin{tabular}{@{}lrrr@{}}\toprule
+ & \textbf{Rover 0759 (m)} & \textbf{Základna 3040 (m)} & \textbf{Rozdíl (m)}\\ \midrule
+GPS 11 & 20\,311\,445,258 & 20\,348\,108,903 & $-36\,663{,}645$\\
+GPS 19 & 22\,613\,015,950 & 22\,648\,139,140 & $-35\,123{,}190$\\ \bottomrule
+\end{tabular}\end{center}
+Rovnice \eqref{e:dd} dává $-36\,663{,}645-(-35\,123{,}190)=-1\,540{,}455$ m. Tato jediná hodnota je rozdílem dvou rozdílů pseudovzdáleností. Pro určení tří složek polohy potřebuje řešič další měření, směry k družicím a při zpracování fáze také odhad ambiguit. Výběr GPS 11 a 19 zde slouží k ruční kontrole znamének.
+
+\newpage\section{Jak z diferencí vznikne poloha Float}
+\subsection{Geometrie, reference a počáteční poloha}
+Z efemerid a družicových hodin řešič určí polohy družic v době vyslání. Geometrický model $g$ vychází z délky $\|\mathbf s-\mathbf r\|$ a zahrnuje opravu rotace Země po dobu letu signálu. V relativním výpočtu b34 se k modelované vzdálenosti přičítá také mapovaná hydrostatická složka troposféry. Výchozí profil samostatně neodhaduje ionosférické a mokré troposférické stavy. \refn{2}\,\refn{3}
+
+Poloha základny $\mathbf r_b$ je pevná. Při volbě hlavičky vstoupí ECEF souřadnice \texttt{APPROX POSITION XYZ} v metrech volbou \texttt{-r}. Pro ručně zaměřenou anténu volba \texttt{-l} převede geodetickou šířku, délku a elipsoidickou výšku na ECEF. Základnicový vektor je $\mathbf b=\mathbf r_u-\mathbf r_b$. Při stejných relativních měřeních se posun referenčních souřadnic přibližně přenese do celé trasy. Pro české stanoviště je třeba ověřit také výškový systém. Zadáním výšky v Bpv místo očekávané elipsoidické výšky by se do trasy přenesla systematická chyba. \refn{1}\,\refn{2}
+
+\subsection{Inovace a váha jednotlivých měření}
+Z každého měření se odečte model, pak se podle \eqref{e:dd} tvoří dvojité diference. RTKLIB vybírá referenční družici zejména podle nejvyšší elevace z použitelných kandidátů ve skupině, pásmu a typu měření. Pro referenci $i$ a další družici $j$ obsahuje řádek matice derivací podle polohy výraz $-\mathbf e_i+\mathbf e_j$, kde $\mathbf e$ míří od roveru k družici. \refn{3}
+
+Pro aktuální profil a GPS používá funkce \texttt{varerr} rozptyl jednoduché diference tvaru
+\begin{equation}
+V_s=2\!\left(a^2+\frac{b^2}{\sin^2 e_s}\right)+(c\,s_t\,\Delta t)^2 .
+\end{equation}
+Zde $e_s$ je elevace, $\Delta t$ časový rozdíl roveru a základny a $s_t=5\cdot10^{-12}$ parametr stability hodin. Pro fázi platí $a=b=0{,}003$ m. Pro kód se oba parametry násobí 100. Člen závislý na délce základnice má v profilu nulový koeficient. Při stejné referenci jsou dvojité diference korelované: diagonála bloku $\mathbf R$ obsahuje $V_i+V_j$, společná mimodiagonální složka $V_i$. \refn{2}\,\refn{3}
+
+\subsection{Aktualizace stavu}
+Stav $\mathbf x$ obsahuje polohu v ECEF a plovoucí fázové ambiguity. V režimu bez dynamického modelu se poloha pro každou epochu inicializuje z kódového jednobodového řešení s rozptylem $30^2$ m$^2$ na složku. Fázové stavy se přenášejí mezi epochami. Ztráta sledování, zjištěný skok fáze nebo příliš dlouhý výpadek mohou vyvolat jejich novou inicializaci. Pro inovaci $\mathbf v$, obvyklý řádkový zápis Jakobiho matice $\mathbf H$ a apriorní kovarianci $\mathbf P^-$ platí \refn{3}
+\begin{align}
+\mathbf K &= \mathbf P^-\mathbf H\tr(\mathbf H\mathbf P^-\mathbf H\tr+\mathbf R)^{-1},\\
+\hat{\mathbf x}&=\mathbf x^-+\mathbf K\mathbf v,\qquad
+\mathbf P=(\mathbf I-\mathbf K\mathbf H)\mathbf P^- .
+\end{align}
+V této fázi mohou hodnoty ambiguit nabývat reálných čísel. To je řešení Float.
+
+\newpage\section{Kdy může řešič přidělit Fix}
+Z plovoucích fázových stavů sestaví RTKLIB rozdílové ambiguity $\hat{\mathbf a}$ a jejich kovarianci $\mathbf Q_{aa}$. Hledá celočíselný vektor $\mathbf n$, který je v geometrii tohoto odhadu nejbližší. Prosté zaokrouhlení jednotlivých složek by zanedbalo jejich vzájemnou korelaci. Úloha má tvar \refn{3}\,\refn{4}
+\begin{equation}
+\breve{\mathbf a}=\arg\min_{\mathbf n\in\mathbb Z^m}
+J(\mathbf n),\qquad
+J(\mathbf n)=(\hat{\mathbf a}-\mathbf n)\tr\mathbf Q_{aa}^{-1}(\hat{\mathbf a}-\mathbf n).
+\end{equation}
+Implementace LAMBDA/MLAMBDA redukuje korelace a prohledá celočíselné kandidáty. Ze dvou nejlepších získá hodnoty $J_1\leq J_2$. Pro $J_1>0$ projde kandidát poměrovým testem při $J_2/J_1\geq3$. Kód zvlášť ošetřuje $J_1\leq0$. Výstupní poměr je omezen hodnotou 999,9. Podmíněný odhad polohy po přijetí celočíselného řešení je
+\begin{equation}
+\hat{\mathbf r}_{\rm fix}
+=\hat{\mathbf r}_{\rm float}
+-\mathbf Q_{ra}\mathbf Q_{aa}^{-1}(\hat{\mathbf a}-\breve{\mathbf a}).
+\end{equation}
+$\mathbf Q_{ra}$ je křížová kovariance polohy a ambiguit. Při nedostatečných podmínkách může vzniknout Float nebo může epocha ve výstupu chybět. V b34 se před aktualizací mohou vyřadit příliš velké inovace. Dodatečná funkce \texttt{valpos} velká postfit rezidua v této konkrétní verzi hlásí, sama jimi řešení nezamítá. Poměr 24,9 např. vyjadřuje poměr hodnot kritéria dvou kandidátů. Pravděpodobnost správné fixace ani chybu v metrech z něj přímo neodvodíme. \refn{3}
+
+\subsection{Co přidá dopředný a zpětný průchod}
+Při volbě \texttt{-c} se časová řada zpracuje v obou směrech. Při rozdílné kvalitě souběžných řešení RTKLIB vybere preferovanou třídu. Při shodné třídě kombinuje polohy v ECEF a jejich kovariance. Pro dva kinematické výsledky Fix kontroluje složky $k\in\{X,Y,Z\}$ podle podmínky
+\begin{equation}
+(r_{f,k}-r_{b,k})^2 \leq 16\,(Q_{f,kk}+Q_{b,kk}).
+\end{equation}
+Zde indexy $f,b$ označují dopředný a zpětný průchod. Při nesplnění v libovolné složce klesne kombinovaný příznak na Float. Pro dvě slučitelně časované polohy stejné třídy se použije kombinace \refn{5}
+\begin{equation}
+\mathbf Q_s=(\mathbf Q_f^{-1}+\mathbf Q_b^{-1})^{-1},\qquad
+\mathbf r_s=\mathbf Q_s(\mathbf Q_f^{-1}\mathbf r_f+\mathbf Q_b^{-1}\mathbf r_b).
+\end{equation}
+Při kombinaci stejné třídy b34 přebírá položku ratio z dopředného řešení. Oba směry používají stejné observace. Shoda je užitečná vnitřní kontrola, ale skutečnou chybu je třeba změřit vůči nezávislé referenci. Při shodných kovariancích vyjde z rovnice $\mathbf Q_s=\mathbf Q_f/2$, i když se výsledná poloha vůbec nezmění.
+
+\newpage\section{Ověření na dvou stanicích se známým vstupem}
+Použity byly dva soubory RINEX~2.10 japonského Geographical Survey Institute z archivu RTKLIB. Stanice 0759 plní úlohu roveru, 3040 základny. Observace GPS obsahují L1, C1, L2 a P2 v intervalu 30~s. Základna má v hlavičce souřadnice ECEF v metrech. Jejich přesné hodnoty jsou v reprodukčním příkazu v oddílu 7. Zpracování proběhlo přes skutečný import, řešič i SQLite. \refn{1}\,\refn{6}
+
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}\toprule
+\textbf{Výsledek} & \textbf{Dopředný} & \textbf{Dopředný i zpětný}\\ \midrule
+Počet výstupních epoch / z toho Fix & 115 / 115 & 115 / 115\\
+První souřadnice $\varphi$, $\lambda$ (°) & \multicolumn{2}{c}{35,160875019 N \quad 139,613838551 E}\\
+První elipsoidická výška / délka základnice & \multicolumn{2}{c}{70,2724 m \quad/\quad 3\,335,389 m}\\
+První epocha $\sigma_N,\sigma_E,\sigma_U$ (mm) & 5,8 / 4,4 / 13,6 & 4,1 / 3,1 / 9,6\\
+RMS kolem těžiště, vodorovná / svislá (mm) & 5,25 / 10,41 & 5,25 / 10,41\\
+Medián doby samotného řešiče (s) & 0,146 & 0,253\\ \bottomrule
+\end{tabular}\end{center}
+První řádek databáze má GPS týden 1316, čas v týdnu 518\,400\,000 ms, kvalitu 1, sedm použitých družic, stáří diferenciálních dat $0{,}00$ s a ratio $24{,}9$. Všechny výsledné souřadnice obou průchodů jsou shodné v rozlišení souboru \texttt{.pos}. Poslední vyřešená epocha má čas 521\,820 s v týdnu. Obě stanice zaznamenaly 120 epoch. Výsledek vznikl v 115 ze 120 plánovaných intervalů (95,8~\%). Podíl Fix mezi uloženými výsledky činí 100~\%. \refn{6}
+
+\begin{center}
+\begin{tikzpicture}\begin{axis}[
+width=.96\linewidth,height=49mm,scale only axis=false,
+xlabel={čas od první epochy (min)},ylabel={odchylka výšky (mm)},
+xmin=0,xmax=58,xtick={0,10,20,30,40,50},grid=major,
+grid style={black!12},axis line style={black!50},tick label style={font=\small},
+label style={font=\small},scaled ticks=false]
+\addplot+[color=teal,line width=.75pt,mark=*,mark size=.7pt] coordinates {(0.000,-3.86)
+(0.500,-10.56)
+(1.000,-9.16)
+(1.500,1.64)
+(2.000,-1.26)
+(2.500,-3.66)
+(3.000,9.34)
+(3.500,13.64)
+(4.000,11.74)
+(4.500,-4.26)
+(5.000,1.44)
+(5.500,7.44)
+(6.000,-1.76)
+(6.500,-0.46)
+(7.000,5.04)
+(7.500,6.94)
+(8.000,1.64)
+(8.500,0.34)
+(9.000,1.64)
+(9.500,-23.66)
+(10.000,-2.96)
+(10.500,-4.46)
+(11.000,-5.96)
+(11.500,-10.36)
+(12.000,4.04)
+(12.500,-6.36)
+(13.000,2.64)
+(13.500,-0.26)
+(14.000,11.04)
+(14.500,0.84)
+(15.000,4.44)
+(15.500,1.64)
+(16.000,-3.26)
+(16.500,2.94)
+(17.000,5.04)
+(17.500,4.34)
+(18.000,5.24)
+(18.500,-4.86)
+(19.000,8.24)
+(19.500,1.14)
+(20.000,6.94)
+(20.500,-1.56)
+(21.000,-0.86)
+(21.500,-0.66)
+(22.000,11.24)
+(22.500,0.84)
+(23.000,1.54)
+(23.500,5.94)
+(24.000,-9.46)
+(24.500,2.74)
+(25.000,5.24)
+(25.500,6.24)
+(26.000,-0.16)
+(26.500,2.74)
+(27.000,5.24)
+(27.500,12.44)
+(28.000,4.24)
+(28.500,3.84)
+(29.000,-1.26)
+(29.500,2.84)
+(30.000,3.54)
+(30.500,-3.36)
+(31.000,5.14)
+(31.500,-2.76)
+(32.000,-13.86)
+(32.500,-0.16)
+(33.000,4.94)
+(33.500,5.94)
+(34.000,12.04)
+(34.500,-0.46)
+(35.000,6.54)
+(35.500,-11.66)
+(36.000,7.44)
+(36.500,-8.16)
+(37.000,2.84)
+(37.500,-2.86)
+(38.000,-2.76)
+(38.500,-1.16)
+(39.000,-2.36)
+(39.500,-2.86)
+(40.000,-2.36)
+(40.500,3.44)
+(41.000,-8.06)
+(41.500,-6.26)
+(42.000,3.84)
+(42.500,-2.26)
+(43.000,-4.56)
+(43.500,-6.86)
+(44.000,-3.96)
+(44.500,7.04)
+(45.000,-0.66)
+(45.500,-11.56)
+(46.000,-8.46)
+(46.500,-13.86)
+(47.000,-15.76)
+(47.500,-3.56)
+(48.000,-0.76)
+(48.500,-12.86)
+(49.000,0.34)
+(49.500,-6.96)
+(50.000,-6.86)
+(50.500,-9.86)
+(51.000,-1.16)
+(51.500,-7.16)
+(52.000,-8.36)
+(52.500,-18.86)
+(53.000,-12.36)
+(53.500,-9.06)
+(54.000,1.74)
+(54.500,0.94)
+(55.000,-4.06)
+(55.500,10.34)
+(56.000,11.84)
+(56.500,-5.26)
+(57.000,82.64)};
+\end{axis}\end{tikzpicture}
+\end{center}
+{\small\textbf{Obr.~1}\enspace Elipsoidická výška dopředného řešení po odečtení aritmetického průměru všech 115 výšek. Výška poslední epochy (70,3589 m) převyšuje první o 86,5 mm. Řešič přitom stále uvádí Fix a pět použitých družic. Zdroj tvoří výsledky experimentu v této studii.}\par
+\boxnote{Soubor dokládá reprodukovatelnost zpracování. Menší interní $\sigma$ obousměrného režimu zde nepřinesla změnu výsledných souřadnic ani zmenšení rozptylu kolem těžiště. K vyčíslení absolutní chyby chybí nezávisle zaměřená poloha antény s doloženou nejistotou.}
+
+\newpage\section{Jak výsledky vztáhnout k měření formule}
+\subsection{Souřadnice, nejistota a opakovatelnost}
+Pro vyhodnocení v metrech se šířka $\varphi$, délka $\lambda$ a elipsoidická výška $h$ nejprve převedou z WGS~84 do ECEF. S velkou poloosou $a=6\,378\,137$ m, zploštěním $f=1/298{,}257223563$, $e^2=f(2-f)$ a $M=a/\sqrt{1-e^2\sin^2\varphi}$ platí \refn{3}
+\begin{equation}
+\mathbf r=\big((M+h)\cos\varphi\cos\lambda,\,
+(M+h)\cos\varphi\sin\lambda,\,
+(M(1-e^2)+h)\sin\varphi\big)\tr .
+\end{equation}
+Ve studii se pro výpočet rozptylu odečetlo těžiště ECEF. Vektor se otočil do místních os východ, sever a vzhůru (ENU) podle šířky a délky první epochy. Jsou-li výsledné složky $E_i,N_i,U_i$, vodorovný RMS v tabulce je $\sqrt{\sum_i(E_i^2+N_i^2)/n}$, svislý $\sqrt{\sum_i U_i^2/n}$. Databázové $\sigma_N,\sigma_E,\sigma_U$ pocházejí naproti tomu z diagonály kovariance řešiče po otočení do místní soustavy. Jedno číslo popisuje pozorované kolísání, druhé předpověď modelu. \refn{3}\,\refn{6}
+
+\subsection{Co znamená odskok na kartě Přesnost}
+Karta \emph{Přesnost} pracuje se živými polohami přijímače uloženými v samostatné databázi. Modul promítne polohy při nulové výšce na společnou místní rovinu značky. Pro souřadnice bodů $e_i,n_i$ spočte těžiště $\bar e,\bar n$ a pak
+\begin{equation}
+d_i=\sqrt{(e_i-\bar e)^2+(n_i-\bar n)^2},\qquad
+\bar d=\tfrac1n\sum_i d_i,\qquad d_{\max}=\max_i d_i .
+\end{equation}
+Všechny uložené vzorky vstupují do statistik, pro graf se může vybrat menší počet. Vzdálenost těžišť dvou dnů udává vodorovnou opakovatelnost, vzdálenost od zaměřené značky odchylku vůči externí referenci. Karta používá polohy přijímače v okamžiku měření. Pro stejnou analýzu offline PPK je vstupem výsledek konkrétní úlohy v \texttt{ppk.sqlite3}. \refn{1}
+
+\subsection{Jak prokázat případné zlepšení na voze}
+\begin{enumerate}
+\item Na zaměřené značce opakovat měření v různých dnech se stejnou montáží. Zaznamenat referenční rámec, výšku i bod antény. Uchovat souběžná surová data a efemeridy pro obě stanice.
+\item Nad totožnými vstupy spustit oba profily. Párovat podle dvojice GPS týden a milisekundy týdne. Vedle Fix/Float uvést i počet chybějících epoch vůči očekávanému vzorkování v době překryvu.
+\item Vypočítat vodorovnou a svislou chybu vůči nezávislé referenci, jejich RMS a 95. percentil. Odlehlé hodnoty vykázat s časem a kvalitou. Stejnou chybu na pohybující se formuli lze vyhodnotit až se synchronizovanou referenční trajektorií a se zohledněním vzdálenosti mezi anténami.
+\end{enumerate}
+
+\newpage\section{Reprodukce a náklady výpočtu}
+\subsection{Od příkazové řádky ke stejnému řádku SQLite}
+Na Linuxu musí být v cestě \texttt{convbin}, \texttt{rnx2rtkp}, \texttt{nice} a \texttt{prlimit}. Následující příkazy se spouštějí z kořene repozitáře. Skript stáhne jen tři veřejné soubory z konkrétní revize, zkontroluje SHA-256 a v dočasné databázi spustí oba profily. Přepínač \texttt{--fixtures ADRESÁŘ} umožňuje použít již stažená data. \refn{1}\,\refn{6}
+{\small\begin{verbatim}
+python3 studie/09_Vypocet_PPK/overit.py
+python3 Formula_Manager/deploy/check_ppk.py
+\end{verbatim}}
+Pro samostatnou kontrolu první epochy lze spustit přímo řešič v adresáři se třemi soubory. Pro obousměrný průchod se do téhož příkazu přidá \texttt{-c}.
+{\small\begin{verbatim}
+rnx2rtkp -p 2 -f 2 -m 15 -v 3 -sys G,R,E,C -d 3 \
+  -r -3978242.4348 3382841.1715 3649902.7667 -o reseni.pos \
+  07590920.05o 30400920.05o 07590920.05n
+\end{verbatim}}
+Řádek z \texttt{.pos} se uloží s klíčem \texttt{(job,gps\_week,tow\_ms)}. Parser přebírá šířku, délku, výšku, třídu řešení, počet družic, tři směrodatné odchylky, časový rozdíl roveru a základny a ratio. Křížové členy kovariance, jednotlivá rezidua a kandidáti ambiguit v tabulce epoch uloženi nejsou. Bezvýsledná úloha nebo chyba při ukládání vrátí transakci. Kontrolní skript ověřuje také volbu ruční reference, export CSV a chybové stavy. \refn{1}
+
+\subsection{Kde se podařilo ušetřit čas a zápisy na disk}
+Původní import uložil i opakovaně předložený soubor do pracovní transakce a až po porovnání SHA-256 zápis odvolal. Nově prvních 64~KiB vytipuje kandidáta. Identitu potvrdí až SHA-256 celého rozbaleného obsahu. Při shodě se nevkládá žádný nový datový blok. Dva soubory se stejným začátkem a odlišným koncem se nadále uloží samostatně. V takovém případě může import část zdroje přečíst dvakrát. Měření zrychlení se vztahuje pouze na duplicitní vstup. \refn{1}\,\refn{6}
+
+Experiment v Ubuntu 24.04 pod WSL~2 na x86-64 použil nekomprimovaný syntetický soubor o 32~MiB. Po prvotním importu se šestkrát střídalo pořadí obou implementací na lokálním linuxovém úložišti. Medián se snížil z 0,261~s na 0,047~s (5,6krát). Počet řádkových změn SQLite při pokusu klesl z 34 na nulu. Časy řešiče v oddílu~5 vznikly osmi spuštěními každého režimu nad skutečnými RINEX soubory. Obousměrný výpočet trval přibližně 1,73krát déle. Měření výkonu na ARM Raspberry Pi zůstává samostatnou zkouškou. \refn{6}
+{\small\begin{verbatim}
+git show c97fedc:Formula_Manager/ppk.py > /tmp/ppk-pred.py
+python3 studie/09_Vypocet_PPK/overit.py --predchozi /tmp/ppk-pred.py
+\end{verbatim}}
+
+\newpage\section*{Prameny, implementace a původ výsledků}
+\sourceentry{1}{\textbf{Formula Manager.}}{Projekt Jiřího Buršíka. \appfile{Formula_Manager/ppk.py}{Import a zpracování PPK}, \appfile{Formula_Manager/deploy/check_ppk.py}{integrační test}, \appfile{Formula_Manager/static/ppk.js}{webové ovládání}, \appfile{Formula_Manager/accuracy.py}{vyhodnocení stacionárního testu}. Verze kódu pro tuto studii \texttt{7463013}, výchozí stav \href{https://github.com/Jirkas-prog/formula-telemetrie/tree/c97fedcbba93d3164ea3e4a7c725a7366509efaf}{\texttt{c97fedc}}.}
+\sourceentry{2}{\textbf{Takasu, T. RTKLIB 2.4.3 b34.}}{\href{https://github.com/tomojitakasu/RTKLIB/releases/tag/v2.4.3-b34}{Vydání a zdrojové soubory}. \codefile{app/consapp/rnx2rtkp/rnx2rtkp.c}{Výklad přepínačů příkazové řádky}, \codefile{src/rtkcmn.c}{výchozí hodnoty \texttt{prcopt\_default}}, \codefile{app/consapp/convbin/convbin.c}{konverze vstupů}. Distribuce pro cílovou platformu uvádí \href{https://packages.debian.org/trixie/rtklib}{balíček Debianu Trixie}.}
+\sourceentry{3}{\textbf{Takasu, T. Model relativní polohy a numerické operace.}}{\codefile{src/rtkpos.c}{\texttt{rtkpos.c}} obsahuje \texttt{udpos}, \texttt{udbias}, \texttt{zdres}, \texttt{ddres}, \texttt{varerr}, \texttt{ddcov}, \texttt{relpos}, \texttt{resamb\_LAMBDA} a \texttt{valpos}. \codefile{src/rtkcmn.c}{\texttt{rtkcmn.c}} obsahuje \texttt{geodist}, \texttt{filter}, \texttt{pos2ecef} a transformace kovariance. \codefile{src/solution.c}{\texttt{solution.c}} určuje výstupní pole. Souvislý teoretický výklad podává \href{https://www.rtklib.com/prog/manual_2.4.2.pdf}{RTKLIB ver. 2.4.2 Manual, příloha E}. Konkrétní chování je odvozeno z kódu b34.}
+\sourceentry{4}{\textbf{Teunissen, P. J. G. (1995).}}{\emph{The least-squares ambiguity decorrelation adjustment: a method for fast GPS integer ambiguity estimation.} Journal of Geodesy 70, 65--82. \href{https://doi.org/10.1007/BF00863419}{DOI 10.1007/BF00863419}. Implementaci redukce a vyhledávání LAMBDA/MLAMBDA uvádí \codefile{src/lambda.c}{RTKLIB, \texttt{lambda.c}}.}
+\sourceentry{5}{\textbf{Takasu, T. Skládání dopředného a zpětného výpočtu.}}{\codefile{src/postpos.c}{\texttt{postpos.c}, funkce \texttt{combres} a \texttt{valcomb}}, a \codefile{src/rtkcmn.c}{\texttt{rtkcmn.c}, funkce \texttt{smoother}}. Oba zdrojové soubory jsou připnuté na revizi \texttt{180043e}.}
+\sourceentry{6}{\textbf{GSI, Japan. Měření ze dne 2. 4. 2005.}}{\href{https://github.com/tomojitakasu/RTKLIB/tree/180043ee24b6d2b168f98b64be15f69d50046b1a/test/data/rinex}{Archiv referenčních souborů RTKLIB}, observace 0759 a 3040 a navigace 0759. Vlastní přepočet pro tuto zprávu proběhl 1.~12.~2026 s binárním balíčkem Ubuntu \texttt{2.4.3.b34+dfsg-1build2}. \href{https://github.com/Jirkas-prog/formula-telemetrie/tree/main/studie/09_Vypocet_PPK}{Adresář studie} obsahuje reprodukční program \texttt{overit.py}, neupravený protokol měření \texttt{vysledky.json} a zdroj PDF. Úplné otisky vstupů uvádí \appfile{Formula_Manager/deploy/check_ppk.py}{\texttt{FIXTURES}}.}
+\sourceentry{7}{\textbf{OpenAI. GPT 6.2 Astra, nastavení „Velmi vysoká“.}}{Označení modelu a nastavení podle deklarace zadavatele. Nástroj byl použit při analýze implementace, návrhu změn kódu, přípravě ověření, sestavení matematického výkladu a redakci zprávy. Číselné výsledky pocházejí z běhu programu nad uvedenými vstupy. \href{https://openai.com/codex/}{Prostředí Codex}.}
+\end{document}

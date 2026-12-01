@@ -384,11 +384,11 @@ Formula_Manager/static/vendor/leaflet.css	a7837102824184820dfa198d1ebcd109ff6d0f
 Formula_Manager/static/vendor/leaflet.js	db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a	Leaflet 1.9.4; BSD-2-Clause	docs/zdroje.md
 Formula_Manager/static/wifi.js	0a96a4a0d88ac91ada065c05923faa69db882de3da02cbc77daebaf177cbc04f	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/transfers.py	6066bf23d1c4b9a994059813527136fd6d0e1868abee3f126883094ba5b4206b	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
-README.md	00d47abdbaa93bef565ab06cd6b19c38acce49d6cfa538402de026f0fcaa07da	Redakce elektronické přílohy; zdroje a podíl AI podle registru	docs/zdroje.md
+README.md	6af2d723e8dde927ea6eb52e57079c28bf2ef8dca3c3c9089701b9d46d8ef208	Redakce elektronické přílohy; zdroje a podíl AI podle registru	docs/zdroje.md
 docs/dalsi-podklady.md	eddc91ec255e6663aaa73f370c6d3b610b377d8bb2d518fce71fc0b2a0d61f9d	Redakce elektronické přílohy; zdroje a podíl AI podle registru	docs/zdroje.md
 docs/instalace.md	bdf57ee71d73169dec54bc00f14e3297a2103279c1d88fd9a2852bb56cbc303f	Redakce elektronické přílohy; zdroje a podíl AI podle registru	docs/zdroje.md
 docs/overeni.md	4a5913c5ea23aad252d2363b2cdd9743b04f7ee0e70caab982a4bcdf70270a6a	Redakce elektronické přílohy; zdroje a podíl AI podle registru	docs/zdroje.md
-docs/studie-a-imu.md	c71010abdbef8a54e6bf7915f61bf47b4865a40cc1cd2a7ac7776b8d5025b6f2	Redakce elektronické přílohy; zdroje a podíl AI podle registru	docs/zdroje.md
+docs/studie-a-imu.md	a924d4adcbd76fd78e812d674831d00ee0d3a315ae42a6316bf966f0286c6b6c	Redakce elektronické přílohy; zdroje a podíl AI podle registru	docs/zdroje.md
 docs/technicka-dokumentace.pdf	e5d254fe138243de909e8a7dada47835fcf7f9e67ac105e1385c273b685a3198	Redakce elektronické přílohy; zdroje a podíl AI podle registru	docs/zdroje.md
 docs/technicka-zprava.md	ebcd56024e38f0b90337b032d52193c6273195fda189fc201745888ca4e52b92	Redakce elektronické přílohy; zdroje a podíl AI podle registru	docs/zdroje.md
 docs/zdroje.md	4d6ee0054d217e73604306a0359b4b170f09a21e539237efb53123c69ed95306	Redakce elektronické přílohy; zdroje a podíl AI podle registru	docs/zdroje.md
@@ -496,6 +496,10 @@ studie/07_Infrastruktura_RPi_pruvodce/ukazky/compose.yaml	65407be4cc5d53a56c8e1c
 studie/07_Infrastruktura_RPi_pruvodce/ukazky/demo.flux	1558a67187edf43b6c798a14113ac157bd99720967a5a6fae0dc992b3011bdef	Projektová studie a její bibliografie nebo doprovodná ukázka	studie/07_Infrastruktura_RPi_pruvodce/main.tex
 studie/08_Stacionarni_zakladna_F9P/08_Stacionarni_zakladna_F9P_a_spolehlivy_zaznam.pdf	60609309ff4b3503e05cb80539f2017ced076cb55fc489a976698603af8f94d1	Studie F9P včetně seznamu pramenů v generátoru	studie/08_Stacionarni_zakladna_F9P/vytvor_studii.py
 studie/08_Stacionarni_zakladna_F9P/vytvor_studii.py	eda05f5beccb5ed1b6af8149910a9fe954f8ccfbd7cc188950bda98865c0159c	Studie F9P včetně seznamu pramenů v generátoru	studie/08_Stacionarni_zakladna_F9P/vytvor_studii.py
+studie/09_Vypocet_PPK/overit.py	8a76b44f614edbbbc571eb9ac094245013200c8013389d25e48062bdd63bb6dd	Projektová studie, ověřovací program nebo protokol měření; spolupráce s AI	studie/09_Vypocet_PPK/vypocet_ppk.tex
+studie/09_Vypocet_PPK/vypocet_ppk.pdf	5c9beb723f28f18f26cf2fbaa70d20756a865d4c286de80a4cb1b5f20e899cf7	Projektová studie, ověřovací program nebo protokol měření; spolupráce s AI	studie/09_Vypocet_PPK/vypocet_ppk.tex
+studie/09_Vypocet_PPK/vypocet_ppk.tex	29ae0b5814a84be4ccab3c5434f7ddbe1959301d6080a48d8ca23296ec1493b0	Projektová studie, ověřovací program nebo protokol měření; spolupráce s AI	studie/09_Vypocet_PPK/vypocet_ppk.tex
+studie/09_Vypocet_PPK/vysledky.json	f52518777e8961f0560184ea4460937a54ea1f44830ee72d3a710c91a50ffd30	Projektová studie, ověřovací program nebo protokol měření; spolupráce s AI	studie/09_Vypocet_PPK/vypocet_ppk.tex
 studie/instalace-nvme/Priloha_Instalace_RPi5_NVMe_WiFi.pdf	83e8e66f366478c71df61c52ff68a3917e294a5fc7005265338b92f7fdb0498f	Projektová studie a její bibliografie nebo doprovodná ukázka	studie/instalace-nvme/main.tex
 studie/instalace-nvme/main.tex	fc1fc211a1d2b2afcb7bfba81a77e7a570b761e4dc929b49af946c1e4177530a	Projektová studie a její bibliografie nebo doprovodná ukázka	studie/instalace-nvme/main.tex
 studie/podcast/Kapitoly.m3u8	1db0224bd97a8d25952837e6f43d6161307f8e329bae7554116234c50f4d91f2	Projektový scénář, tvorba a syntetický hlas dle přiložených poznámek	studie/podcast/Zdroje_a_poznamky.txt

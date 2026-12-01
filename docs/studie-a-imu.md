@@ -11,6 +11,7 @@ Jednotlivé studie dokumentují rozhodování v různých fázích bakalářské
 | [Přenos RTCM](../studie/02_prenos_RTCM/) a [NTRIP](../studie/03_NTRIP_a_referencni_stanice/) | Přenos korekcí a varianty referenční stanice |
 | [ELRS](../studie/04_ELRS_prenos_RTK/) a [rychlosti rozhraní](../studie/05_rychlosti_komunikacnich_rozhrani/) | Možnosti rádiového a vodičového přenosu |
 | [OS a spolehlivý záznam](../studie/06_OS_a_spolehlive_logovani/) a [infrastruktura Pi](../studie/07_Infrastruktura_RPi_pruvodce/) | Varianty záznamu, výukové příklady Dockeru, InfluxDB a Grafany |
+| [Výpočet PPK od observací k souřadnicím (PDF)](../studie/09_Vypocet_PPK/vypocet_ppk.pdf) | Rovnice RTKLIB b34, číselný příklad a srovnání dopředného a obousměrného režimu. [Ověřovací skript](../studie/09_Vypocet_PPK/overit.py) a [protokol měření](../studie/09_Vypocet_PPK/vysledky.json) |
 | [Stacionární základna F9P](../studie/08_Stacionarni_zakladna_F9P/) | Návrh vlastní základny, napájení, výstupní data a plán přejímky |
 | [Instalace OS přes Wi-Fi a migrace na NVMe](../studie/instalace-nvme/) | Postup instalace na čistý systém, včetně citované verze rpi-clone |
 | [Český výukový podcast](../studie/podcast/) | Zvukový výklad, scénář, navigace po kapitolách a původ syntetického hlasu |

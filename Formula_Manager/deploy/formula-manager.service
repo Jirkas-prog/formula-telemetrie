@@ -11,6 +11,7 @@ EnvironmentFile=/etc/formula-manager/auth.env
 Environment=FORMULA_RECEIVER_UI=1
 Environment=FORMULA_DATA_DIR=/var/lib/formula-manager
 Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=FORMULA_RTKLIB_DIR=/opt/formula-manager/rtklib-b34-obs100hz
 ExecStart=/opt/formula-manager/venv/bin/python -u /opt/formula-manager/server.py
 Restart=on-failure
 RestartSec=2

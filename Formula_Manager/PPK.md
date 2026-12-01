@@ -61,16 +61,24 @@ Vypočtené souřadnice a importované zdrojové soubory jsou v `/var/lib/formul
 
 Výchozí profil používá kinematické relativní řešení, dvě frekvence, elevační masku 15° a poměrový práh 3. Zpracovává dostupná pozorování GPS, GLONASS, Galileo a BeiDou. Na dvougigabajtovém Pi běží vždy jedna úloha PPK. Externí řešič má nižší prioritu CPU a limit adresního prostoru 768 MiB. Dlouhé relace plánuj po jízdě. Při chybě si v seznamu úloh přečti důvod. Nejčastěji jde o chybějící efemeridy, nulové měřicí epochy nebo nesouběžné záznamy. Poté můžeš spustit nový výpočet se stejnými importovanými vstupy.
 
+### Záznam roveru při 50 Hz
+
+Pro jízdu nastav na mosaic-X5 **50 Hz** a **RAW měření pro PPK**. Při této frekvenci dělí dvě měření 20 ms. Formula Manager po instalaci používá soukromé sestavení obou programů RTKLIB, `convbin` pro převod a `rnx2rtkp` pro řešení. Volba kompilátoru `OBS_100HZ` nastaví časovou toleranci `DTTOL` na 5 ms. Běžná sestava b34 bez této volby používá 25 ms a může sousední epochy považovat za jedinou. Volba povoluje rozlišení blízkých epoch při skutečné frekvenci vstupu. Výstupní body stále vyžadují použitelná měření roveru, základny a efemeridy. [Definice tolerance](https://github.com/tomojitakasu/RTKLIB/blob/180043ee24b6d2b168f98b64be15f69d50046b1a/src/rtklib.h#L230-L234) · [Výběr epoch v řešiči](https://github.com/tomojitakasu/RTKLIB/blob/180043ee24b6d2b168f98b64be15f69d50046b1a/src/postpos.c#L176-L186)
+
+Na Pi aktualizuj projekt a spusť obvyklý instalační postup z oddílu 1 mimo probíhající jízdu. Při první instalaci profilu potřebuje Pi internet pro stažení zdrojů. Instalační skript přeloží konkrétní revizi přímo pro procesor Pi a obě binárky uloží do `/opt/formula-manager/rtklib-b34-obs100hz`. Další instalace hotovou sestavu použije znovu. U nového výpočtu se v kartě **Výpočet PPK** zobrazí verze **b34-obs100hz**. Starší jízdu s uloženými RAW observacemi můžeš zpracovat jako novou úlohu. [Sestavení nástrojů](deploy/build-rtklib-50hz.sh) · [Zdrojová verze RTKLIB b34](https://github.com/tomojitakasu/RTKLIB/releases/tag/v2.4.3-b34)
+
 ## 6. Ověření po nasazení
 
-Na Pi lze následujícími příkazy zkontrolovat služby, konfiguraci sdílení a skutečný výpočet. Poslední příkaz stáhne tři malé referenční soubory RTKLIB, ověří jejich kontrolní součty a použije dočasnou databázi.
+Na Pi lze následujícími příkazy zkontrolovat služby, konfiguraci sdílení a skutečný výpočet. Oba testovací příkazy stáhnou tři malé referenční soubory RTKLIB, ověří jejich kontrolní součty a použijí dočasnou databázi.
 
 ```bash
 cd ~/Formula_Manager
 systemctl is-active formula-manager smbd avahi-daemon tailscaled
 testparm -s --section-name=PPK --parameter-name=path
 tailscale status
+export FORMULA_RTKLIB_DIR=/opt/formula-manager/rtklib-b34-obs100hz
 python3 deploy/check_ppk.py
+python3 deploy/check_ppk_50hz.py
 ```
 
 Na referenční dvojici měření a navigaci vyšlo lokálně **115 epoch, všechny RTK Fix**. V prohlížeči byl ověřen přenos tří souborů přes Sambu, import, uložení výsledku, stránkování a stažení CSV. Tyto hodnoty patří referenčním datům. První test na vlastním Pi proveď při venkovním příjmu se souběžným záznamem základny a roveru. [Referenční měření projektu RTKLIB](https://github.com/tomojitakasu/RTKLIB/tree/rtklib_2.4.3/test/data/rinex)

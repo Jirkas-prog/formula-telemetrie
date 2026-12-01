@@ -336,21 +336,23 @@ ESP32_IMU/web/report.mjs	71fc08d91b364c05e2bfc931e4d593fa1b97ed71d9befd51620f6c2
 ESP32_IMU/web/vendor/LICENSE-jspdf	dc388ec35ff463288cdde3588a36fd4ed12a45deff053243b37309acc9ef583b	jsPDF; distribuce a licence	ESP32_IMU/web/vendor/SOURCE.json
 ESP32_IMU/web/vendor/SOURCE.json	d2fa38ef21fd5cfe54f4ff9e709660ccf787e2feab01243aae09cb3729ca4f15	jsPDF; distribuce a licence	ESP32_IMU/web/vendor/SOURCE.json
 ESP32_IMU/web/vendor/jspdf.umd.min.js	e6551fcdc32f09d6853b2c5126d18d01d9447e0da618a41a11ebeee0f6c20d54	jsPDF; distribuce a licence	ESP32_IMU/web/vendor/SOURCE.json
-Formula_Manager/PPK.md	ab7e66f7a704486f5c2630409687752049c64dd43e7d570b693ef0b92c992bbc	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
+Formula_Manager/PPK.md	5f5d617ec63f56ba0f2135b7ecf2e0ca19765401e8f767a21ac1f525409ce513	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/README.md	84a8e3180cbdb9135c7e9a72f850cab560c599e22f3eb9b5c8aef2c28d7e2bc2	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/accuracy.py	eb36d3c22f9b12e4feb581f94e0ef82013d0ee3253e75c9159f5ba82ddd5cac4	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/collector.py	8ae9785bd48f4f76013dd6d3a7eb4f1cb243caab3c7db7da6bb25fadb91fbf44	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/corrections.py	b54ff6714cdcc7ebdfb28b206fffb1ec9af5c94d3cbaa96aac2359e8d508a5fb	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/deploy/62-formula-usb.rules	cd478782c73408e222f8342341f06d055395d12af40aedc4294b1f3c0258c06c	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
+Formula_Manager/deploy/build-rtklib-50hz.sh	7d8ef235f954f7063cfa65d93ec4870141ad35586a83e89fc1acf41028bc8375	Projektový kód Formula Manageru; spolupráce s AI; zdroje RTKLIB a zkušebních dat podle návodu	Formula_Manager/PPK.md
 Formula_Manager/deploy/check_live.py	94461537b74f2220e5d927112059348a3963f46e7b20dba96040c4f919fa37be	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/deploy/check_ppk.py	945bb4db105ffe134661189685ab0c70faaec1082a35dee8acc9d71909295fea	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
+Formula_Manager/deploy/check_ppk_50hz.py	49fc21dabc0421105fa7df98ed5c8a08d6dfdcda189a58770cc95dd9b6e2ee8d	Projektový kód Formula Manageru; spolupráce s AI; zdroje RTKLIB a zkušebních dat podle návodu	Formula_Manager/PPK.md
 Formula_Manager/deploy/formula-eduroam-test.service	0d307c366815cc483977434c7d23c7407e19ce8ea99f75ef16e1273f956f23b2	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
-Formula_Manager/deploy/formula-manager.service	04159cdf6c5579257e62d72b6468abc5a30a68cec396984287edbd590eedd561	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
+Formula_Manager/deploy/formula-manager.service	bd22a4ea84f2c288ae214081bac8ef0d5a8f3e0097797d7dc1d18851b3fe4240	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/deploy/formula-wifi-profiles.service	3c9f287ff37bfaf49a2aef5adbe47c8c9f5bfea7c72bced6b54015a38c4d7c25	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/deploy/formula-wifi-profiles.socket	f64b42763a9b05e9c20e89edce6f732e9b86bc18196dec8138594ce572dd2b93	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/deploy/formula-wifi-return.service	b17e5074373d88499fb5b159a68068558a44b340d15bca5101b49bb1d211c250	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/deploy/formula-wifi-return.timer	37dd0be7b1c1f30388898978520260213cdc875486e1ae36d382b9d8d0041ccd	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
-Formula_Manager/deploy/install.sh	388fcca15c9ba989e2132c3f0ff7ef92c6517c1b1e05283e3b7ee0da87e0a45d	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
+Formula_Manager/deploy/install.sh	dd280fe1592645761cd494951a6c3ed03485f2cacffaf64b027fc7872dfacee1	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/deploy/network-drive.sh	73a7d4334d70c0646b712711117342219042dd90daefd2a8a26d3b9edf2386ba	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/deploy/nginx.conf	d56e537a20e9d320bcafc0067f9534cfc329cfe5d56dbdb8aacacecc8f71b894	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/deploy/samba-password.py	c8ea9d2ac79a621fc3f35e5c7331a91d3f9b47d4ebf3f25813ae3de7db320a91	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
@@ -363,7 +365,7 @@ Formula_Manager/diagnostics.py	cb93b74ffa5f15e833bd3e9f34e0c6961e2666a063f462994
 Formula_Manager/hardware.py	1cc310a21639d7205dadace90a69a9cdfdc06165c4daa7b8340d3bba1d0f21cb	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/mediafiles.py	4123db794200a730f90706f08d63c84d9e2281f3c5525197f47a77ac9e9a7e7e	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/overview.py	0318b59503036e734abbf5aae50d8fc7bb91ba3cd31926946ae22e9f551b12d5	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
-Formula_Manager/ppk.py	9201afbedbf0c173a24e2a6d2582416ecd9b8775a7884c7da2ff410b80480734	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
+Formula_Manager/ppk.py	b31f7b0bfafed25a25a44196a29d5a5dbd78b0fedd277fce34f5bbbb0acbdc18	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/server.py	e13ec57d77a920f93fe41d5c7dfce1c34752473b17056f19a191e6a195c0b200	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/static/accuracy.js	6118956861550d0600ad65af6b5422f3d810c839ba4ac3f561e919aea5a12a6e	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/static/app.css	fa25c90e79d9f81642136d3b039f8980e598e2cd9a092e13026bea40efc42d62	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
@@ -387,7 +389,7 @@ Formula_Manager/transfers.py	6066bf23d1c4b9a994059813527136fd6d0e1868abee3f12688
 README.md	6af2d723e8dde927ea6eb52e57079c28bf2ef8dca3c3c9089701b9d46d8ef208	Redakce elektronické přílohy; zdroje a podíl AI podle registru	docs/zdroje.md
 docs/dalsi-podklady.md	eddc91ec255e6663aaa73f370c6d3b610b377d8bb2d518fce71fc0b2a0d61f9d	Redakce elektronické přílohy; zdroje a podíl AI podle registru	docs/zdroje.md
 docs/instalace.md	bdf57ee71d73169dec54bc00f14e3297a2103279c1d88fd9a2852bb56cbc303f	Redakce elektronické přílohy; zdroje a podíl AI podle registru	docs/zdroje.md
-docs/overeni.md	4a5913c5ea23aad252d2363b2cdd9743b04f7ee0e70caab982a4bcdf70270a6a	Redakce elektronické přílohy; zdroje a podíl AI podle registru	docs/zdroje.md
+docs/overeni.md	3f8e9b3b13cded8f66dbce8ed4ec23308d855ebe118f15df443cd6eea6656c78	Redakce elektronické přílohy; zdroje a podíl AI podle registru	docs/zdroje.md
 docs/studie-a-imu.md	a924d4adcbd76fd78e812d674831d00ee0d3a315ae42a6316bf966f0286c6b6c	Redakce elektronické přílohy; zdroje a podíl AI podle registru	docs/zdroje.md
 docs/technicka-dokumentace.pdf	e5d254fe138243de909e8a7dada47835fcf7f9e67ac105e1385c273b685a3198	Redakce elektronické přílohy; zdroje a podíl AI podle registru	docs/zdroje.md
 docs/technicka-zprava.md	ebcd56024e38f0b90337b032d52193c6273195fda189fc201745888ca4e52b92	Redakce elektronické přílohy; zdroje a podíl AI podle registru	docs/zdroje.md

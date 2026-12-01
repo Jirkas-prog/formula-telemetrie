@@ -102,6 +102,14 @@ def verify_unchanged(stream, before):
         raise ValueError("Zdrojový soubor se během importu změnil. Po dokončení kopírování import zopakuj.")
 
 
+def rtklib_tool(name):
+    directory = os.environ.get("FORMULA_RTKLIB_DIR")
+    executable = shutil.which(name, path=directory)
+    if executable is None:
+        raise ValueError(f"Chybí {name}. Ověř instalaci nástrojů RTKLIB pro PPK.")
+    return executable
+
+
 def run_tool(args, folder):
     try:
         # Limit the external solver on the 2 GiB Pi without changing the acquisition process.
@@ -133,7 +141,7 @@ def prepare(path, fmt, date_hint):
     if fmt not in RAW.values():
         raise ValueError("Jako měření vyber observace nebo surový záznam přijímače.")
     obs, nav = path.with_suffix(".obs"), path.with_suffix(".nav")
-    args = ["convbin", "-r", fmt, "-v", "3.04", "-o", obs, "-n", nav]
+    args = [rtklib_tool("convbin"), "-r", fmt, "-v", "3.04", "-o", obs, "-n", nav]
     if fmt == "rtcm3":
         try:
             stamp = date.fromisoformat(date_hint)
@@ -299,8 +307,7 @@ class PPK:
         return path,"sbf"
 
     def _solve(self, db, job, p):
-        if not shutil.which("convbin") or not shutil.which("rnx2rtkp"):
-            raise ValueError("Na Pi chybí balíček rtklib.")
+        solver_path = rtklib_tool("rnx2rtkp")
         if p.get("rover") is not None and p.get("ride") is not None:
             raise ValueError("Vyber jeden zdroj měření roveru.")
         if p.get("rover") == p.get("base"):
@@ -338,7 +345,7 @@ class PPK:
             options = list(SOLVER_OPTIONS)
             if p.get("direction") == "combined":
                 options.append("-c")
-            run_tool(["rnx2rtkp",*options,
+            run_tool([solver_path,*options,
                       *ref,"-o",pos,rover_obs,base_obs,*nav],folder)
             if not pos.is_file():
                 raise ValueError("RTKLIB nevytvořil řešení. Zkontroluj časový překryv a efemeridy.")

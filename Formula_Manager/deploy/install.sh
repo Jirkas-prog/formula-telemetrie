@@ -1,12 +1,13 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")/.."
-if systemctl is-active --quiet formula-eduroam-test.service; then
-    echo 'Probíhá ověření eduroamu. Aktualizaci spusť po jeho dokončení.' >&2
-    exit 1
-fi
-if systemctl is-active --quiet formula-manager && [ -f /var/lib/formula-manager/logger.sqlite3 ]; then
-    python3 - <<'PY'
+check_idle() {
+    if systemctl is-active --quiet formula-eduroam-test.service; then
+        echo 'Probíhá ověření eduroamu. Aktualizaci spusť po jeho dokončení.' >&2
+        exit 1
+    fi
+    if systemctl is-active --quiet formula-manager && [ -f /var/lib/formula-manager/logger.sqlite3 ]; then
+        python3 - <<'PY'
 import sqlite3
 import json
 from pathlib import Path
@@ -24,7 +25,9 @@ ppk = Path("/var/lib/formula-manager/ppk.sqlite3")
 if ppk.exists() and sqlite3.connect(ppk.as_uri()+"?mode=ro",uri=True).execute("SELECT 1 FROM jobs WHERE state='running' LIMIT 1").fetchone():
     raise SystemExit("Probíhá import nebo výpočet PPK. Počkej na dokončení.")
 PY
-fi
+    fi
+}
+check_idle
 install -d /etc/formula-manager
 if [ ! -s /etc/formula-manager/auth.env ]; then
     python3 - <<'PY'
@@ -41,7 +44,8 @@ with Path("/etc/formula-manager/auth.env").open("x", encoding="ascii") as out:
     out.write("FORMULA_USER=formula69\nFORMULA_PASSWORD_HASH=" + salt.hex() + ":" + digest.hex() + "\n")
 PY
 fi
-apt-get install -y nginx python3-serial python3-venv python3-dbus udisks2 ntfs-3g rtklib
+apt-get install -y nginx python3-serial python3-venv python3-dbus udisks2 ntfs-3g rtklib git build-essential
+bash deploy/build-rtklib-50hz.sh
 getent passwd formula-manager >/dev/null || useradd --system --user-group --home-dir /var/lib/formula-manager --shell /usr/sbin/nologin formula-manager
 install -d -m 0750 -o formula-manager -g formula-manager /var/lib/formula-manager
 install -d /opt/formula-manager /etc/formula-manager
@@ -68,6 +72,8 @@ if [ ! -s /etc/formula-manager/receiver.crt ]; then
     [[ $expected =~ ^[0-9A-F]{64}$ && "$actual" = "$expected" ]] || { echo 'Otisk přijímače nesouhlasí.' >&2; exit 1; }
     install -m 0644 "$tmp" /etc/formula-manager/receiver.crt
 fi
+# Compilation can take time on a Pi. Recheck before replacing service files.
+check_idle
 chmod 0644 /etc/formula-manager/web.crt
 install -m 0644 server.py collector.py corrections.py diagnostics.py overview.py accuracy.py transfers.py mediafiles.py hardware.py ppk.py /opt/formula-manager/
 install -d /media /etc/polkit-1/rules.d

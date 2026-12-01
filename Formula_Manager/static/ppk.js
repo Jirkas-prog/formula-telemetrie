@@ -42,7 +42,7 @@ function drawPpk(d){
    const file=id=>d.assets.find(a=>a.id===id)?.name||'#'+id;
    const source=p.ride?'jízda #'+p.ride:file(p.rover);
    const program=result.solver?JSON.parse(result.solver).program:'';
-   setText('ppk-summary',[source,'základna '+file(p.base),(ref[0]==='-r'?'XYZ z hlavičky (m)':'WGS 84 (°, °, m)')+' '+ref.slice(1).join(' / '),result.note,program].filter(Boolean).join(' · '));
+   setText('ppk-summary',[source,'základna '+file(p.base),(ref[0]==='-r'?'XYZ z hlavičky (m)':'WGS 84 (°, °, m)')+' '+ref.slice(1).join(' / '),result.note,p.direction==='combined'?'Dopředný i zpětný':'Dopředný',program].filter(Boolean).join(' · '));
  }else setText('ppk-summary','');
  $('ppk-csv').hidden=!d.count;$('ppk-csv').href='/api/ppk/result.csv?job='+d.job;
  const quality={1:'RTK Fix',2:'RTK Float',3:'SBAS',4:'DGPS',5:'Samostatná',6:'PPP'};
@@ -62,7 +62,7 @@ $('ppk-form').onsubmit=e=>{
  const [source,id]=$('ppk-rover').value.split('-'),manual=$('ppk-ref').value==='manual';
  const params={base:Number($('ppk-base').value),[source==='ride'?'ride':'rover']:Number(id),
    reference:manual?'manual':'header',nav:Array.from($('ppk-nav').selectedOptions,o=>Number(o.value)),
-   date:$('ppk-date').value};
+   direction:$('ppk-direction').value,date:$('ppk-date').value};
  if(manual)params.llh=['ppk-lat','ppk-lon','ppk-height'].map(id=>$(id).valueAsNumber);
  workAction(async()=>{await request('ppk/solve',params);ppkJob=ppkPage=0});
 };

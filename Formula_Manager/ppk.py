@@ -78,6 +78,30 @@ def rinex_xyz(path):
     raise ValueError("Chybí platná hlavička observací RINEX.")
 
 
+def verified_duplicate(db, src, head, fmt, size_hint):
+    # A matching prefix only justifies hashing the rest. Identity requires SHA-256.
+    candidate = db.execute(
+        """SELECT 1 FROM assets AS a JOIN chunks AS c ON c.asset=a.id AND c.seq=0
+           WHERE a.format=? AND (? IS NULL OR a.bytes=?) AND c.payload=? LIMIT 1""",
+        (fmt, size_hint, size_hint, head)).fetchone()
+    if not candidate:
+        return None
+    digest = hashlib.sha256(head)
+    for part in iter(lambda: src.read(CHUNK), b""):
+        digest.update(part)
+    old = db.execute("SELECT id FROM assets WHERE sha256=?", (digest.hexdigest(),)).fetchone()
+    if old:
+        return old[0]
+    src.seek(len(head))
+    return None
+
+
+def verify_unchanged(stream, before):
+    after = os.fstat(stream.fileno())
+    if (after.st_size, after.st_mtime_ns) != (before.st_size, before.st_mtime_ns):
+        raise ValueError("Zdrojový soubor se během importu změnil. Po dokončení kopírování import zopakuj.")
+
+
 def run_tool(args, folder):
     try:
         # Limit the external solver on the 2 GiB Pi without changing the acquisition process.
@@ -162,6 +186,8 @@ class PPK:
         if kind not in ("import","solve"):
             raise ValueError("Neznámá úloha PPK.")
         if kind == "solve":
+            if params.get("direction", "forward") not in ("forward", "combined"):
+                raise ValueError("Neznámý směr výpočtu PPK.")
             nav = params.get("nav",[])
             if not isinstance(nav,list) or len(nav)>8:
                 raise ValueError("Zvol nejvýše osm navigačních souborů RINEX.")
@@ -204,9 +230,14 @@ class PPK:
         stream, name = open_download(self.data/"exports",target,p.get("path"))
         with stream:
             stat = os.fstat(stream.fileno())
-            with (gzip.GzipFile(fileobj=stream) if name.lower().endswith(".gz") else nullcontext(stream)) as src:
+            compressed = name.lower().endswith(".gz")
+            with (gzip.GzipFile(fileobj=stream) if compressed else nullcontext(stream)) as src:
                 head = src.read(65536)
                 fmt = file_format(name.lower(),head)
+                old = verified_duplicate(db, src, head, fmt, None if compressed else stat.st_size)
+                if old is not None:
+                    verify_unchanged(stream, stat)
+                    return f"Soubor již je v knihovně pod číslem {old}."
                 space(self.data,stat.st_size)
                 db.execute("SAVEPOINT copy_input")
                 asset = db.execute("INSERT INTO assets(name,format,bytes,imported) VALUES(?,?,0,?)",
@@ -222,9 +253,7 @@ class PPK:
                     size += len(part)
                     seq += 1
                     part = src.read(CHUNK)
-            after = os.fstat(stream.fileno())
-            if (after.st_size,after.st_mtime_ns)!=(stat.st_size,stat.st_mtime_ns):
-                raise ValueError("Zdrojový soubor se během importu změnil. Po dokončení kopírování import zopakuj.")
+            verify_unchanged(stream, stat)
         sha = digest.hexdigest()
         old = db.execute("SELECT id FROM assets WHERE sha256=?",(sha,)).fetchone()
         if old:
@@ -306,7 +335,10 @@ class PPK:
             else:
                 raise ValueError("Vyber zdroj souřadnic základny.")
             pos = folder/"solution.pos"
-            run_tool(["rnx2rtkp",*SOLVER_OPTIONS,
+            options = list(SOLVER_OPTIONS)
+            if p.get("direction") == "combined":
+                options.append("-c")
+            run_tool(["rnx2rtkp",*options,
                       *ref,"-o",pos,rover_obs,base_obs,*nav],folder)
             if not pos.is_file():
                 raise ValueError("RTKLIB nevytvořil řešení. Zkontroluj časový překryv a efemeridy.")
@@ -335,7 +367,7 @@ class PPK:
                         space(folder)
             if not (fixed or floating):
                 raise ValueError("Žádná společná epocha s RTK Fix/Float. Ověř časový překryv, fáze, efemeridy a referenci.")
-            solver = json.dumps(dict(program=program,options=SOLVER_OPTIONS))
+            solver = json.dumps(dict(program=program,options=options))
             db.execute("UPDATE jobs SET reference=?,solver=? WHERE id=?",(json.dumps(ref),solver,job))
             return f"{total} epoch · Fix {fixed} · Float {floating} · ostatní {total-fixed-floating}"
 

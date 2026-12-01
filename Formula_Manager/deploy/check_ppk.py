@@ -60,19 +60,42 @@ def main():
         name="duplicate.obs.gz"
         (ppk.inbox/name).write_bytes(gzip.compress((ppk.inbox/"07590920.05o").read_bytes()))
         wait(ppk,"import",dict(target="inbox",path=name))
+        # Same first chunk and size, different tail. Both plain and gzip must survive.
+        prefix = b"$@" + bytes(65534)
+        for suffix, payload in (("a.sbf", prefix+b"A"), ("b.sbf.gz", prefix+b"B")):
+            (ppk.inbox/suffix).write_bytes(gzip.compress(payload) if suffix.endswith(".gz") else payload)
+            params = dict(target="inbox",path=suffix)
+            wait(ppk,"import",params)
+            with ppk.db() as db:
+                asset = db.execute("SELECT id FROM assets WHERE sha256=?", (hashlib.sha256(payload).hexdigest(),)).fetchone()[0]
+                stored = b"".join(row[0] for row in db.execute("SELECT payload FROM chunks WHERE asset=? ORDER BY seq",(asset,)))
+                assert stored == payload
+                assert "již je" in ppk._import(db,params) and db.total_changes == 0
         for path in ppk.inbox.iterdir():
             path.unlink()
         params=dict(rover=rover,base=base,nav=[nav],reference="header")
         job=wait(ppk,"solve",params)
         wait(ppk,"solve",dict(params,nav=[]),"failed")
         wait(ppk,"solve",dict(ride=1,base=base,nav=[nav],reference="header"),"failed")
+        combined=wait(ppk,"solve",dict(params,direction="combined"))
+        with ppk.db() as db:
+            meta = db.execute("SELECT solver FROM jobs WHERE id=?", (combined,)).fetchone()
+            assert "-c" in json.loads(meta[0])["options"]
+            assert db.execute("SELECT count(*) FROM epochs WHERE job=? AND quality=1", (combined,)).fetchone()[0]==115
+        try:
+            ppk.start("solve",dict(params,direction="invalid"))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Invalid direction accepted")
         manual=wait(ppk,"solve",dict(params,reference="manual",llh=[35.132066140,139.624302130,75.8027]))
         saved=PPK(root).view(job)
-        assert len(saved["assets"])==3 and saved["count"]==115, saved["count"]
+        assert len(saved["assets"])==5 and saved["count"]==115, saved["count"]
         assert all(row["quality"]==1 for row in saved["epochs"])
         assert abs(saved["epochs"][0]["lat"]-35.160875)<.00001
         assert len(b"".join(ppk.csv(job)).splitlines())==116
         assert "rnx2rtkp" in json.loads(saved["detail"]["solver"])["program"]
+        assert "-c" not in json.loads(saved["detail"]["solver"])["options"]
         manual_view=ppk.view(manual)
         assert manual_view["count"]==115 and abs(manual_view["epochs"][0]["height_m"]-saved["epochs"][0]["height_m"])<.001
         with ppk.db() as db:

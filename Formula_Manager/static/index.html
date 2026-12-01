@@ -193,6 +193,7 @@
 <div class="tool-controls"><label>Rover nebo jízda<select id="ppk-rover" required></select></label><label>Stacionární základna<select id="ppk-base" required></select></label>
 <label>Navigační RINEX · volitelné<select id="ppk-nav" multiple size="3"></select></label></div>
 <div class="tool-controls"><label>Referenční souřadnice základny<select id="ppk-ref"><option value="manual">Zaměřená poloha antény</option><option value="header">Použít APPROX POSITION XYZ z hlavičky základny</option></select></label>
+<label>Směr výpočtu<select id="ppk-direction"><option value="forward">Dopředný</option><option value="combined">Dopředný i zpětný · kontrola shody</option></select></label>
 <label id="ppk-date-row" hidden>Datum záznamu RTCM3<input id="ppk-date" type="date"></label></div>
 <div class="tool-controls" id="ppk-llh"><label>Šířka (°)<input id="ppk-lat" type="number" min="-90" max="90" step="any"></label><label>Délka (°)<input id="ppk-lon" type="number" min="-180" max="180" step="any"></label><label>Elipsoidická výška (m)<input id="ppk-height" type="number" min="-1000" max="20000" step="any"></label></div>
 <p id="ppk-ref-note"></p><button class="primary" id="ppk-start">Spočítat souřadnice</button></form></article>

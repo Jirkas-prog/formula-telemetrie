@@ -336,14 +336,14 @@ ESP32_IMU/web/report.mjs	71fc08d91b364c05e2bfc931e4d593fa1b97ed71d9befd51620f6c2
 ESP32_IMU/web/vendor/LICENSE-jspdf	dc388ec35ff463288cdde3588a36fd4ed12a45deff053243b37309acc9ef583b	jsPDF; distribuce a licence	ESP32_IMU/web/vendor/SOURCE.json
 ESP32_IMU/web/vendor/SOURCE.json	d2fa38ef21fd5cfe54f4ff9e709660ccf787e2feab01243aae09cb3729ca4f15	jsPDF; distribuce a licence	ESP32_IMU/web/vendor/SOURCE.json
 ESP32_IMU/web/vendor/jspdf.umd.min.js	e6551fcdc32f09d6853b2c5126d18d01d9447e0da618a41a11ebeee0f6c20d54	jsPDF; distribuce a licence	ESP32_IMU/web/vendor/SOURCE.json
-Formula_Manager/PPK.md	d359fd9df4dcda7dadc9d908d00315636d9f47eadb2d8a338e723ed767cbfe19	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
+Formula_Manager/PPK.md	ab7e66f7a704486f5c2630409687752049c64dd43e7d570b693ef0b92c992bbc	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/README.md	84a8e3180cbdb9135c7e9a72f850cab560c599e22f3eb9b5c8aef2c28d7e2bc2	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/accuracy.py	eb36d3c22f9b12e4feb581f94e0ef82013d0ee3253e75c9159f5ba82ddd5cac4	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/collector.py	8ae9785bd48f4f76013dd6d3a7eb4f1cb243caab3c7db7da6bb25fadb91fbf44	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/corrections.py	b54ff6714cdcc7ebdfb28b206fffb1ec9af5c94d3cbaa96aac2359e8d508a5fb	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/deploy/62-formula-usb.rules	cd478782c73408e222f8342341f06d055395d12af40aedc4294b1f3c0258c06c	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/deploy/check_live.py	94461537b74f2220e5d927112059348a3963f46e7b20dba96040c4f919fa37be	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
-Formula_Manager/deploy/check_ppk.py	29f7ed2736f307f7a28d9a9404a56462204053287387421a7b294d718c9f1104	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
+Formula_Manager/deploy/check_ppk.py	945bb4db105ffe134661189685ab0c70faaec1082a35dee8acc9d71909295fea	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/deploy/formula-eduroam-test.service	0d307c366815cc483977434c7d23c7407e19ce8ea99f75ef16e1273f956f23b2	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/deploy/formula-manager.service	04159cdf6c5579257e62d72b6468abc5a30a68cec396984287edbd590eedd561	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/deploy/formula-wifi-profiles.service	3c9f287ff37bfaf49a2aef5adbe47c8c9f5bfea7c72bced6b54015a38c4d7c25	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
@@ -363,19 +363,19 @@ Formula_Manager/diagnostics.py	cb93b74ffa5f15e833bd3e9f34e0c6961e2666a063f462994
 Formula_Manager/hardware.py	1cc310a21639d7205dadace90a69a9cdfdc06165c4daa7b8340d3bba1d0f21cb	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/mediafiles.py	4123db794200a730f90706f08d63c84d9e2281f3c5525197f47a77ac9e9a7e7e	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/overview.py	0318b59503036e734abbf5aae50d8fc7bb91ba3cd31926946ae22e9f551b12d5	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
-Formula_Manager/ppk.py	461b5739710937df53bf0dbdb94d76391db1e09fc31719db085e9bfe822d56ca	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
+Formula_Manager/ppk.py	9201afbedbf0c173a24e2a6d2582416ecd9b8775a7884c7da2ff410b80480734	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/server.py	e13ec57d77a920f93fe41d5c7dfce1c34752473b17056f19a191e6a195c0b200	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/static/accuracy.js	6118956861550d0600ad65af6b5422f3d810c839ba4ac3f561e919aea5a12a6e	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/static/app.css	fa25c90e79d9f81642136d3b039f8980e598e2cd9a092e13026bea40efc42d62	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/static/app.js	ff4dce88e13001c9915799e8be3a646cee6f8257144b65651868beda7c57def4	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/static/gps.js	bb109dfba78832048ba9fc89578bd1a6e9e81ee5eb1cd5a3c1fb83c1ed59208c	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
-Formula_Manager/static/index.html	45efba95a51aee3a9c271775c1ecb99c680e63dd746733758edc5fce6c168609	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
+Formula_Manager/static/index.html	1b7caf1cacb290ede86abb89f206aee31d3d2aa5366a11f3bc860716653e93c2	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/static/mark.svg	734c8ba9ff6cbe0f1979acefd805cfa8bd1e6de5b47adcc5b9ec425303d3b57d	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/static/network-drive.js	0079af4bf2795180a8b9b5b8561f18614c9fa50d33aa7e5c137e8f8e8b9a4051	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/static/operations.js	70ddfeb1782c20babe0a88deaf056e474d641c3434fed2286d5af1e0f9f1e361	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/static/overview.js	27e81311977411e3988c83946e763d4ce4d0816dea0469ba87f5d96518cdff3a	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/static/pi-overview.js	6e311263b4f315b8404496d3de51b38bf5cf4d76b58563114043f2a9a71625ba	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
-Formula_Manager/static/ppk.js	4b543f4d373523a02ec7e16faad7843cdd020e3eaeb278e543fa2c862f843509	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
+Formula_Manager/static/ppk.js	44a0664ee1e6e728ab08c1f73873c7030cc9a6cf32be4c5c01ddcc3b8e8e5ea6	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/static/tools.css	3dc58cecf6c01614bf499bb730b5ffb9d3e7ff34a154d702a74860ec8d86d7c9	Projektový kód nebo dokumentace Formula Manageru; spolupráce s AI	docs/zdroje.md
 Formula_Manager/static/vendor/BarlowSemiCondensed-SemiBold.ttf	bd299f4bc5b44d30be8d42e9bad3a5df7d66af1cd55d0ed72a8b8916360a1424	Barlow; SIL OFL 1.1	docs/zdroje.md
 Formula_Manager/static/vendor/LICENSE-leaflet	53e8dc25862014e4324741ca18fbe3611e11d42ef69f59f86ea8c5389647d4cb	Leaflet 1.9.4; BSD-2-Clause	docs/zdroje.md

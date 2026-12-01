@@ -15,6 +15,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1] / "Formula_Manager"
+if not (PROJECT / "ppk.py").is_file():
+    PROJECT = HERE.parents[1] / "Doplňkové_materiály" / "Formula_Manager"
 sys.path.insert(0, str(PROJECT))
 sys.path.insert(0, str(PROJECT / "deploy"))
 from check_ppk import FIXTURES, wait
